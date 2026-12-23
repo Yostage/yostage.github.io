@@ -79,8 +79,8 @@ function switchIcon(fitted){
 function keyingBench({grid,trace,ctx,frame,source,tabs,completed}){
  const H=horizontalPeriod
  const profiles=keyingLine.profiles
- // Picture 114 is the Indy race. Its bright areas make the flicker obvious.
- let stage=0,noise=0,location=0,left=-1,right=23,feed=114,note='',review=false,drag=null
+ // Picture 107 is the Indy race. Its bright areas make the flicker obvious.
+ let stage=0,noise=0,location=0,left=-1,right=23,feed=107,note='',review=false,drag=null
  const scope=$('labplot'),g=scope.getContext('2d')
  const section=$('labparams')
  let tested=false
@@ -324,7 +324,7 @@ function keyingBench({grid,trace,ctx,frame,source,tabs,completed}){
   const b=scope.getBoundingClientRect()
   return ((e.clientX-b.left)*920/b.width-160)*H/740
  }
- function live(){return document.body.dataset.era==='2'&&window.location.hash==='#lab-004'}
+ function live(){return document.body.dataset.era==='2'&&window.location.hash==='#lab-003'}
  scope.addEventListener('pointerdown',e=>{
   if(!live())return
   const t=pointer(e)
@@ -351,6 +351,6 @@ function keyingBench({grid,trace,ctx,frame,source,tabs,completed}){
  return {mount,render,check,stopReplay,stopMotion,readSource,
   compare(){stopReplay();review=!review;render()},
   feed(){feed=labFeed();readSource();render()},
-  reset(){tested=false;stage=noise=location=0;feed=114;left=-1;right=23;note='';review=false;mount()}
+  reset(){tested=false;stage=noise=location=0;feed=107;left=-1;right=23;note='';review=false;mount()}
  }
 }

@@ -21,13 +21,13 @@ function channelWindow(g,x,y,w,h,number,on){
  g.restore()
 }
 // Test patterns all live on 3. The rest use real Indianapolis channel numbers.
-const channels={1:3,2:3,3:3,4:3,5:20,6:4,8:20,9:20,10:20,13:59,14:6,17:8,19:4,20:20}
+const channels={1:3,2:3,3:3,4:3,6:59,7:6,10:8,12:4,13:20,14:4}
 const channelOf=feed=>channels[feed]??13
 // The picture chosen in a lab, by its fixed number. See studio.js.
 const labFeed=()=>+$('labfeed').value
 const dialStops=[3,4,6,8,13,20,59]
 // The picture each channel was left on. Start with real television, not stills.
-const lastSeen={3:1,4:19,6:14,8:17,13:15,20:20,59:13}
+const lastSeen={3:1,4:12,6:7,8:10,13:8,20:13,59:6}
 let turned=0
 function showChannel(){
  const feed=$('feed').selectedIndex,channel=channelOf(feed),box=$('channel')

@@ -31,15 +31,15 @@ function chromaInspector(ctx,source,frame){
  let active=false,held=false,direct=false,x=376,y=210,valid=false
  function position(){
   valid=false
-  ;[x,y]=labFeed()===3?[300,170]:labFeed()===7?[376,212]:[376,240]
+  ;[x,y]=labFeed()===7?[376,212]:[376,240]
  }
  function capture(args){
   if(!valid){
-   VideoLab.filter(baseline.data,0,0,false)
+   VideoLab.filter(baseline.data,...VideoLab.faultyFilter)
    before.getContext('2d').putImageData(baseline,0,0)
    valid=true
   }
-  if(args.every(v=>!v))frame.data.set(baseline.data)
+  if(args.every((v,i)=>v===VideoLab.faultyFilter[i]))frame.data.set(baseline.data)
   else VideoLab.filter(frame.data,...args)
  }
  function draw(){
@@ -57,7 +57,6 @@ function chromaInspector(ctx,source,frame){
   $('monitorName').textContent=held?'Before · original fault':direct?'Source · direct':''
   $('beforeLabel').textContent='Original fault';$('faultTools').hidden=false
   $('afterLabel').textContent=direct?'Bypassed source':'Current output'
-  $('changeScene').textContent=labFeed()===7?'Check weather':'Show test chart'
   hold.setAttribute('aria-pressed',held)
  }
  function aim(e){
@@ -86,10 +85,6 @@ function chromaInspector(ctx,source,frame){
  hold.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();held=true;draw()}}
  hold.onkeyup=release
  window.addEventListener('blur',release)
- $('changeScene').onclick=()=>{
-  feed.value=labFeed()===7?3:7
-  feed.onchange()
- }
  return {position,capture,show(enabled,bypass){
   active=enabled;direct=bypass;held=false
   $('inspection').hidden=!active

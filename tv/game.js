@@ -202,11 +202,11 @@ function refresh(){
 // five retired cases. Each row gives the primary part, opening feed,
 // warm-only flag, and additional part for the corresponding 100-series job.
 const catalog=[
- [6,19,false,9], [20,20,false,1], [21,18,false,3], [8,17,false,3], [7,11,false,3],
- [10,12,false,17], [1,9,false,13], [19,16,false,2], [14,7,false,18], [4,13,false,16],
- [18,6,false,0], [12,12,true,19], [9,13,false,6], [0,5,false,12], [13,15,false,1],
- [5,8,false,11], [2,8,false,8], [22,14,false,11], [23,17,true,0], [24,15,false,9],
- [16,17,true,5], [3,5,true,15], [17,9,true,14], [11,16,true,4], [15,10,true,10]
+ [6,12,false,9], [20,13,false,1], [21,11,false,3], [8,10,false,3], [7,15,false,3],
+ [10,5,false,17], [1,7,false,13], [19,9,false,2], [14,13,false,18], [4,6,false,16],
+ [18,14,false,0], [12,5,true,19], [9,6,false,6], [0,11,false,12], [13,8,false,1],
+ [5,6,false,11], [2,12,false,8], [22,7,false,11], [23,10,true,0], [24,8,false,9],
+ [16,10,true,5], [3,12,true,15], [17,7,true,14], [11,9,true,4], [15,8,true,10]
 ]
 const ticketId=id=>String(id).padStart(3,'0')
 // Retired cases remain playable by address.

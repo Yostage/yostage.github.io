@@ -1,5 +1,4 @@
-// Picture files by video timestamp, then the archive in menu order. Credits are in
-// VIDEO-SOURCES.md and archive.js.
+// Picture files by video timestamp. Credits are in VIDEO-SOURCES.md and archive.js.
 const captures=Object.fromEntries(Object.entries({
  62023:'weather-report.webp',
  392183:'indy-race.webp',
@@ -13,4 +12,3 @@ const captures=Object.fromEntries(Object.entries({
  646185:'cowboy-bob.webp',
  1183520:'sesame-street.webp'
 }).map(([id,file])=>[id,'pictures/'+file]))
-const archiveImages=['eastside.jpg','iu-champions.jpg','blizzard.png','fountain-square.jpg','columbia-lands.jpg','launch-tv.jpg','his-masters-voice.jpg'].map(file=>'pictures/'+file)

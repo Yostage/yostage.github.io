@@ -12,10 +12,10 @@ const cases=[
  4,[['Delay trim · ns',-85,85,0,1],['Detail gain · %',0,160,55,1]],
  'The color signal flips on every line. Adding two neighboring lines cancels the color and leaves the brightness. Subtracting them leaves the color, plus some vertical detail that the low-pass tap recovers. The delay trim corrects a fixed error on the board. Arrow keys make fine adjustments. The checks use their own test lines, so any picture will do.',
  'W. A. Lagoni’s CTC-101 design separated combed luminance, vertical detail and chrominance. Figure 2 shows separate restoration and enhancement paths.','https://www.worldradiohistory.com/ARCHIVE-RCA/RCA-Engineer/RCA-Engineer-1980-04-05-06.pdf#page=14','RCA Engineer · 1980 · Fig. 2'],
- ['Chroma network','Colors smear at the edges, and fine stripes run through the picture. Tune the filters until both are gone.',
+ ['Chroma network','Colors smear at the edges, and fine stripes run through the picture. Level both lines, then tune out the stripes.',
  'Drag the box on the picture. Compare the sharp gray step with the color edge below it.',
- 7,[['Sideband trim','Flat','Low boost','High boost'],['Equalizer','Bypass','Network A','Network B','Network C'],['Clock trap','Open','Tuned'],['Sweep cursor',308,408,358],['Analyzer','Gain + delay','Spectrum']],
- 'The color signal covers a range of frequencies around 3.58 MHz. If some arrive later than others, colors smear. The circuit before this one delays them unevenly, so look for a network that slopes the other way. The center lines mark normal gain and a delay of 550 ns. Spectrum shows clock noise at three times the color frequency. Hold for before shows the faulty decoder. Bypass shows the original picture.',
+ 7,[['Equalizer',0,100,0],['Sideband trim · dB',-8,8,0,.1],['Clock trap · MHz',9.9,11.3,9.9,.01]],
+ 'Color is carried on a band of frequencies around 3.58 MHz. Here, some of them arrive late, which smears the edges. The equalizer fixes the delay but tilts the gain. The trim fixes the gain but shifts the delay a little. The stripes are clock noise at 10.74 MHz.',
  'Thomas D. Yost designed cooperating filters to balance the sidebands, flatten group delay and reject CCD clock energy. See Fig. 2 and curves 3–7.','https://patents.google.com/patent/US4371891A/en','US 4,371,891 · Chrominance signal processor'],
  ['Motor noise'],
  ['Warm restart'],
@@ -32,7 +32,7 @@ const colors=['#80ffd4','#ffcd70','#92bdff','#fb899e']
 // The labs show everything on the shop's menu plus their own test charts. Each
 // picture has a fixed number. A shop picture is 100 plus its place in the shop
 // menu, apart from four that keep the numbers the labs already used.
-const shopFeed={0:13,1:15,2:17,3:18},labFeedOf={13:0,15:1,17:2,18:3}
+const shopFeed={0:6,1:8,2:10,3:11},labFeedOf={6:0,8:1,10:2,11:3}
 const projectorOnly=[]
 {
  const group=(label,rows)=>{
@@ -103,7 +103,6 @@ function source(){
    // Crop to the tube's 4:3 shape.
    const k=Math.max(4/w,3/h),cw=4/k,ch=3/k
    camera.drawImage(image,(w-cw)/2,(h-ch)/2,cw,ch,0,0,W,H)
-   if(f===2)weave(camera,W,H,pinstripe)
   }
  }else if(f===7){chromaChart(camera)
  }else if(f===4){
@@ -153,32 +152,6 @@ function trace(row,label,data,low=0,high=1,count=3,color=colors[row]){
 }
 function axis(a,b,c){
  graph.fillStyle='#bdd0cd';graph.fillText(a,160,342);graph.fillText(b,475,342);graph.textAlign='right';graph.fillText(c,900,342);graph.textAlign='left'
-}
-function cursor(p){
- graph.fillStyle='#ffffff88';graph.fillRect(160+p*740,8,2,310)
-}
-// Coherent sampling puts the two tones exactly on bins 32 and 96.
-function spectrum(db){
- const input=Float64Array.from({length:512},(_,i)=>{
-  const phase=2*Math.PI*i/16
-  return Math.sin(phase)+10**(db/20)*Math.sin(3*phase)
- })
- const bins=Array.from({length:129},(_,n)=>{
-  let re=0,im=0
-  input.forEach((value,j)=>{
-   const phase=n*j*2*Math.PI/512
-   re+=value*Math.cos(phase);im-=value*Math.sin(phase)
-  })
-  return Math.max(-80,20*Math.log10(Math.hypot(re,im)/256))
- })
- trace(0,'dBc',bins,-80,0,1)
- graph.setLineDash([5,6]);graph.strokeStyle='#ffcd70';graph.beginPath()
- graph.moveTo(160,165);graph.lineTo(900,165);graph.stroke();graph.setLineDash([])
- graph.fillStyle='#ffcd70';graph.fillText('−40 limit',12,200)
- graph.fillStyle='#ffffff';graph.fillText('3.58 MHz',355,34)
- graph.fillText('10.74 MHz',720,Math.max(42,8-3.675*bins[96]))
- axis('0','7.16','14.32 MHz')
- return bins[96]
 }
 let lastFilter=''
 const tapNames=['½ (A + B)','½ (A − B)','Low-pass Δ','Notch','Open']
@@ -269,10 +242,9 @@ function drawSample(){
  ctx.fillStyle='#ffdc68';ctx.fillRect(x,scanY-1,8,2);ctx.fillRect(x+boxW-8,scanY-1,8,2)
  ctx.restore()
 }
-// Start on the 3.58 MHz stripes of the chart, or on the anchor's jacket.
+// Start on the 3.58 MHz stripes of the chart.
 function aimSample(feed){
  if(feed===4){scanX=572;scanY=120}
- else if(feed===2){scanX=160;scanY=330}
 }
 function moveSample(x,y){
  scanX=Math.round(Math.max(boxW/2,Math.min(W-boxW/2,x)))
@@ -309,29 +281,26 @@ function moveSample(x,y){
 }
 
 function evaluateLab(v,out){
- const [a,b,d,e]=v
+ const [a,b,d]=v
  if(pageIndex===0)return decodePatch(v,out)
  if(pageIndex===1){
-  const args=[[0,-3,3][a],[0,.51,1.02,1.48][b],!!d]
+  const args=[b,a/50,d]
   const signature=args.join(',')+'-'+labFeed()
   if(lastFilter!==signature)inspector.capture(args)
   lastFilter=signature
   const response=f=>VideoLab.response(f,...args)
   const sweep=Array.from({length:201},(_,i)=>response(fc+(i-100)/200))
   const diff=Math.abs(sweep[0].db-sweep[200].db),spread=Math.abs(sweep[0].ns-sweep[200].ns)
-  const h=response(e/100)
-  if(v[4])spectrum(h.clock)
-  else{
+  const {clock}=response(fc)
   graph.fillStyle='#a7bfbd88';for(const y of [87,242])graph.fillRect(160,y,740,1)
-  trace(0,'Gain · dB',sweep.map(t=>t.db),-3,3,2)
-  trace(1,'Delay · ns',sweep.map(t=>t.ns),0,1100,2)
-  cursor((e-308)/100);axis('3.08','3.58','4.08 MHz')
-  }
-  ledPanel('Cursor · '+(e/100).toFixed(2)+' MHz · '+(+h.db.toFixed(2)||0).toFixed(2)+' dB · '+Math.round(h.ns)+' ns',[
-   {name:'Mismatch',value:diff,unit:'dB',digits:1,op:'<',limit:1,max:6},
+  trace(0,'Gain · dB',sweep.map(t=>t.db),-7,7,2)
+  trace(1,'Delay · ns',sweep.map(t=>t.ns),-300,1400,2)
+  axis('3.08','3.58','4.08 MHz')
+  ledPanel('',[
+   {name:'Mismatch',value:diff,unit:'dB',digits:1,op:'<',limit:1,max:8},
    {name:'Delay spread',value:spread,unit:'ns',op:'<',limit:80,max:1100},
-   {name:'Clock leak',value:h.clock,unit:'dBc',op:'<',limit:-40,min:-60,max:0,green:7}])
-  return [diff<1&&spread<80&&h.clock<-40,'',
+   {name:'Clock leak',value:clock,unit:'dBc',op:'<',limit:-40,min:-60,max:0,green:7}])
+  return [diff<1&&spread<80&&clock<-40,'',
    diff>=1?'Sidebands have unequal gain.':spread>=80?'The edges of the passband arrive at different times.':'Clock energy is reaching the decoder.']
  }
 }
@@ -348,7 +317,6 @@ function render(){
  states[pageIndex]={v,feed:labFeed()}
  lastResult=(active===2?evaluateLab:projector)(v,frame.data)
  drawSample()
- if(pageIndex===1)params[3].disabled=!!v[4]
  $('monitorName').textContent=bypass?'Source · direct':''
  if(active===3&&!bypass)projection.replay()
  $('compare').textContent=bypass?'Show output':'Bypass'
@@ -359,25 +327,19 @@ function render(){
   $('labtv').classList.add('inspectable');$('labtv').tabIndex=0
  }
 }
-let lastPicture=2
 function chartButton(){
- const chart=labFeed()===4
  const button=document.createElement('button')
  button.type='button'
  button.className='chartLink'
- button.textContent=chart?'Switch to '+$('labfeed').querySelector('[value="'+lastPicture+'"]').text.split(' · ')[0]:'Use the resolution chart'
- button.onclick=()=>{
-  $('labfeed').value=chart?lastPicture:4
-  $('labfeed').onchange()
- }
+ button.textContent='Use the resolution chart'
+ button.onclick=()=>{$('labfeed').value=4;$('labfeed').onchange()}
  return button
 }
 function update(){
  bypass=false
  if(!pageIndex){
-  const chart=labFeed()===4
-  if(!chart)lastPicture=labFeed()
-  $('feedback').replaceChildren(chartButton(),chart?' · Compare vertical stripes and horizontal rules.':' to see what the filter removes.')
+  if(labFeed()===4)$('feedback').textContent='Compare the vertical stripes and horizontal rules.'
+  else $('feedback').replaceChildren(chartButton(),' to see what the filter removes.')
  }else $('feedback').textContent=active===3?cases[pageIndex][2]:''
  $('origin').hidden=true
  render()
@@ -432,7 +394,7 @@ function setup(){
    el=document.createElement('input')
    const read=document.createElement('output')
    el.type='range';el.min=choices[0];el.max=choices[1];el.step=choices[3]||1;el.value=state?.v[k]??choices[2]
-   function readout(){read.textContent=name==='Sweep cursor'?(el.value/100).toFixed(2)+' MHz':el.value}
+   function readout(){read.textContent=el.value}
    el.refreshReadout=readout;readout();label.append(read)
    el.oninput=()=>{readout();update()}
   }else{
@@ -470,7 +432,7 @@ $('certify').onclick=()=>{
   $('feedback').textContent='Passed.'
  }else{
   $('feedback').textContent=lastResult[2]
-  if(!pageIndex)$('feedback').append(' ',chartButton())
+  if(!pageIndex&&labFeed()!==4)$('feedback').append(' ',chartButton())
  }
 }
 $('labfeed').onchange=()=>{if(pageIndex===3)return restart.feed();if(pageIndex===2)return motor.feed();if(!pageIndex)aimSample(labFeed());source();if(active===3)preview();else update()}

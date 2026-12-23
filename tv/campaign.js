@@ -1,13 +1,13 @@
 // The game in playing order: the shop, the projection lab, then back to
 // the RCA lab where some of the ideas began. Anything else is a bonus.
 // Each lab's page in playing order. Its place in the list is its number.
-const labOrder={2:[0,3,1,2],3:[4,6,7,5]}
+const labOrder={2:[0,3,2,1],3:[4,6,7,5]}
 const stopOf=page=>(page<4?'lab-':'dlp-')+ticketId(labOrder[page<4?2:3].indexOf(page)+1)
 const campaign=(()=>{
  const chapters=[
   {level:1,year:1980,stops:storyTickets.map(id=>'ticket-'+ticketId(id))},
   {level:3,year:2004,stops:['dlp-001','dlp-002','dlp-003']},
-  {level:2,year:1985,stops:['lab-001','lab-002','lab-003','lab-004']}
+  {level:2,year:1985,stops:['lab-001','lab-002','lab-003']}
  ]
  const stops=chapters.flatMap(chapter=>chapter.stops)
  const key='yost-progress'

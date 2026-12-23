@@ -110,26 +110,6 @@ function weave(g,w,h,thread){
 // The pitch sits near the color subcarrier, and the slant follows the carrier's
 // reversal between lines.
 const herringbone=(x,y)=>20*Math.cos(2*Math.PI*(x+(Math.abs((x+1000)%56-28)<14?.92:-.92)*y)/3.7)
-// Each pinstripe is a few threads at exactly the carrier's pitch, which a notch
-// filter wipes out. Stripes hang from the shoulders, turn along the lapels and
-// fade in the folds. Coordinates fit the lab's 752 by 480 frame.
-const pinstripe=(()=>{
- let lapel
- return (x,y,light)=>{
-  if(!lapel){
-   const canvas=document.createElement('canvas');canvas.width=752;canvas.height=480
-   const g=canvas.getContext('2d');g.scale(752/640,1)
-   g.fill(new Path2D('M149 173L120 186L104 236L128 246L163 345L163 260ZM241 186L262 195L286 236L268 248L238 345L238 240Z'))
-   lapel=g.getImageData(0,0,752,480).data
-  }
-  const side=x<235?-1:1
-  const u=lapel[(y*752+x)*4+3]>128?x-235-side*.3*(y-190)
-   :(x-235)/(1+.0007*(y-190))+1.6*Math.sin(y/37+x/60)
-  const across=((u%26)+26)%26-13
-  if(Math.abs(across)>=6)return 0
-  return .36*Math.min(light,150)*Math.cos(Math.PI*across/12)**2*Math.cos(Math.PI*u/2)
- }
-})()
 // SMPTE color bars at 75% level.
 function smpteBars(g,w,h){
  const bar=w/7,fill=(col,x,y,width,height)=>{
@@ -148,7 +128,7 @@ function smpteBars(g,w,h){
 function generator(){
  const f=$('feed').selectedIndex
  if(archive.draw(f)){
-  if(f===17)weave(c,640,480,herringbone)
+  if(f===10)weave(c,640,480,herringbone)
   return
  }
  if(!f){pattern();return}

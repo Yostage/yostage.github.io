@@ -74,36 +74,47 @@ const VideoLab=(()=>{
  }
  // Model the two sidebands with a smooth amplitude envelope and a
  // linear delay slope. Integrating delay gives quadratic phase.
- function response(f,balance,comp,trap){
+ // The equalizer tips the gain as it levels the delay, and trimming the gain
+ // disturbs the delay a little, so the two are tuned against each other.
+ // This link is made for the game. It is not taken from the patent's circuit.
+ const faultyFilter=[0,0,9.9]
+ function response(f,trim,level,trap){
   const d=f-fc
-  const db=-3*(d/.93)**2+balance*d
-  const slope=1.02-comp
+  const db=-3*(d/.93)**2+(trim+3.4*level)*d
+  const slope=1.02-level-.08*trim
   const ns=550+1000*slope*d
   const phase=-Math.PI*slope*d*d
-  return {db,ns,phase,clock:-14-(trap?40:0)}
+  // The trap is a notch. It works best tuned to the clock at three times fc.
+  const off=(trap-3*fc)**2
+  const clock=-10+10*Math.log10((off+1e-4)/(off+1))
+  return {db,ns,phase,clock}
  }
- function filter(out,balance,comp,trap){
+ function filter(out,trim,level,trap){
   const taps=[],bins=128
   for(let k=-32;k<=32;k++){
    let re=0,im=0
    for(let n=-bins/2;n<bins/2;n++){
-    const h=response(fc+n*4*fc/bins,balance,comp,trap)
+    const h=response(fc+n*4*fc/bins,trim,level,trap)
     const a=h.phase+2*Math.PI*k*n/bins,g=10**(h.db/20)/bins
     re+=Math.cos(a)*g;im+=Math.sin(a)*g
    }
-   taps.push([re,im])
+   // Leave out taps too small to change the picture.
+   if(Math.hypot(re,im)>4e-4)taps.push([k,re,im])
   }
-  const clock=127*10**(response(fc,balance,comp,trap).clock/20)
-  for(let p=0;p<N;p++){
-   const x=p%W
-   let i=0,q=0
-   for(let k=Math.max(-32,-x);k<=Math.min(32,W-1-x);k++){
-    const h=taps[k+32],a=I[p+k],b=Q[p+k]
-    i+=h[0]*a-h[1]*b;q+=h[1]*a+h[0]*b
+  const clock=127*10**(response(fc,trim,level,trap).clock/20)
+  const lean=new Float32Array(N),turn=new Float32Array(N)
+  for(const [k,re,im] of taps)for(let y=0;y<N;y+=W){
+   const end=y+Math.min(W,W-k)
+   for(let p=y+Math.max(0,-k);p<end;p++){
+    const a=I[p+k],b=Q[p+k]
+    lean[p]+=re*a-im*b;turn[p]+=im*a+re*b
    }
+  }
+  for(let p=0;p<N;p++){
+   const x=p%W,i=lean[p],q=turn[p]
    // Residual 3 fsc beats against the local carrier at 2 fsc.
    rgb(out,p,Y[p],i+clock*(x%2?1:-1),q)
   }
  }
- return {W,H,fc,Y,V,L,D,taps,delayed,encode,comb,response,filter}
+ return {W,H,fc,Y,V,L,D,taps,delayed,encode,comb,response,filter,faultyFilter}
 })()
