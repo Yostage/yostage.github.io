@@ -1,0 +1,55 @@
+#rack{width:100%;min-width:0;background:none;padding:0;border:0;box-shadow:none;container-type:inline-size}
+#case{border:6px solid #566f80;position:relative;margin:19px 0 24px;padding:8px 10px 10px;border-radius:8px;color:#253344;background:linear-gradient(125deg,#edece1,#d0d2cb 65%,#bdc3c1);box-shadow:0 -7px #829aa6,0 -9px #aec0c7,0 5px #304659,0 14px 18px #06121799,inset 0 0 0 2px #fcfbf1}
+#case:before,#case:after{content:'';position:absolute;bottom:-21px;width:11%;height:11px;background:linear-gradient(#88949a,#314048 55%,#192327 55%);border-radius:0 0 3px 3px}
+#case:before{left:6%;transform:skew(-20deg)}
+#case:after{right:6%;transform:skew(20deg)}
+#maker{display:flex;align-items:center;gap:9px;border-bottom:2px solid #4c6673;padding-bottom:5px;margin-bottom:7px;font:700 10px Arial;letter-spacing:1px}
+#maker strong{font:900 italic 18px Arial;letter-spacing:-.6px}
+#instrumentFace{display:grid;grid-template-columns:54fr 46fr;gap:9px}
+#crtBox{min-width:0;display:flex;flex-direction:column;justify-content:center}
+#bezel{background:linear-gradient(#1a252d,#586165);border-radius:9px;padding:9px;box-shadow:inset 0 3px 3px #081214,0 1px white}
+#rack #scope{margin:0;width:100%;height:auto;aspect-ratio:1.37;border:2px solid #091418;border-radius:7% / 9%;filter:brightness(var(--beam,1)) blur(var(--blur,0px))}
+#knobs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.control{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:4px;border:1px solid #818d90;min-width:0;font:bold 10px Arial;text-align:center;padding:4px 0;letter-spacing:.3px}
+.control output{color:#172d3b;font:bold 13px monospace;letter-spacing:0}
+.dial{position:relative;width:clamp(55px,15cqw,88px);aspect-ratio:1;cursor:ns-resize;touch-action:none;user-select:none;border-radius:50%}
+.dial:focus-visible{outline:3px solid #1762ba}
+.dial svg{width:100%;height:100%;pointer-events:none}
+.cap{position:absolute;inset:18%;border-radius:50%;background:repeating-conic-gradient(#a3a5a0 0deg 3deg,#e5e5d9 3deg 8deg);box-shadow:0 0 0 1px #424b50,1px 4px 0 #7c8080,2px 6px 5px #0007}
+.cap:before{content:'';position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fffef3,#c6c5b7 82%);border:1px solid #989991}
+.pointer{position:absolute;inset:0;transition:transform .48s cubic-bezier(.2,.83,.23,1.05)}
+.pointer:before{content:'';position:absolute;width:8%;height:38%;background:#1e303d;left:46%;top:-2%;border-radius:1px}
+.pointer:after{content:'';position:absolute;inset:32%;border-radius:50%;background:radial-gradient(circle at 30% 20%,#f07254,#9a261a 70%);box-shadow:0 1px 2px #49110d}
+.dial:active .pointer{transition:transform .055s}
+#smallControls{display:flex;align-items:center;justify-content:space-around;margin-top:6px}
+#smallControls .control{border:0;padding:0;font-size:9px}
+#smallControls .dial{width:43px}
+#smallControls .pointer:after{display:none}
+#smallControls output{display:none}
+#case button{background:linear-gradient(#fbfaf0,#b9bcb5);color:#1d3541;font:bold 10px Arial;letter-spacing:.2px;border:1px solid #778588;border-radius:2px;box-shadow:0 2px 0 #56646a;padding:5px 6px;margin-bottom:3px}
+#case button[aria-pressed=true]{background:#324858;color:#fff7cc;box-shadow:inset 0 2px 4px #091a27}
+#case button[aria-pressed=true]:before{content:'● ';color:#9cffac}
+#case #modes{display:grid;gap:3px}
+#sockets{display:flex;align-items:center;justify-content:space-around;margin-top:9px;gap:4px}
+#case .jack{display:flex;align-items:center;gap:6px;background:none;box-shadow:none;border:0;font:bold 11px monospace;padding:2px}
+.jack>span{width:22px;height:22px;border-radius:50%;background:radial-gradient(#24272a 18%,#abb1b4 21% 34%,#3d4248 37% 46%,#e1e2dc 48% 59%,#525c60 62%);box-shadow:0 0 0 3px #277559,0 3px 4px #0008}
+#jackIn>span{box-shadow:0 0 0 3px #cc7227,0 3px 4px #0008}
+#scopeKey{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+@container(max-width:440px){
+ #case{padding:6px;border-width:4px}
+ #instrumentFace{grid-template-columns:1fr}
+ #knobs{grid-template-columns:repeat(4,1fr)}
+ #bezel{padding:6px}
+ #rack #scope{aspect-ratio:1.8}
+ #maker{font-size:9px;letter-spacing:0}
+ #maker strong{font-size:15px}
+ .control output{font-size:11px}
+ .control{font-size:9px}
+ #sockets{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.pointer{transition:none}}
+#case .jack b{font:bold 12px monospace;letter-spacing:0;color:#253344}
+#jackIn.unused{opacity:.4}
+#case #switch-ca{margin:8px 0 0;min-width:56px;font-size:13px}
+/* Snow over an analog set while it changes channels. */
+.snow{position:absolute;pointer-events:none}.snow[hidden]{display:none}#labbezel{position:relative}

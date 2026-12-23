@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<link rel=icon href=favicon.svg type=image/svg+xml><title>T.D. Yost and Son • Indianapolis</title>
+<script>
+// The game bends the pictures pixel by pixel. Browsers only allow that from a server.
+if(location.protocol==='file:')location.replace('needs-server.html')
+</script>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:3vh 4%;max-width:1220px;background:radial-gradient(ellipse at top,#254443,#101f21 85%);min-height:100vh;color:#fff1d3;font:17px Georgia}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #ffffff44;padding-bottom:18px;margin-bottom:26px}
+h1{margin:0;min-width:0;height:64px;display:flex;align-items:center}h1 img{display:block;max-width:100%;max-height:100%}h1 img[hidden]{display:none}
+small,button,label,footer,select,b{font:bold 13px 'Courier New';letter-spacing:1px;text-transform:uppercase}
+main{display:grid;grid-template-columns:1.75fr 1fr;gap:28px;align-items:start}
+.tv{padding:3%;border-radius:21px;background:repeating-linear-gradient(2deg,#39180733 0px,transparent 3px,transparent 7px),linear-gradient(110deg,#844322,#ce8650,#754125);box-shadow:inset 0 3px 3px #ffd09c99,0 9px #361f16,0 17px 26px #0007}
+.face{background:#262421;border:3px solid #c0ab8e;border-radius:12px;display:flex;padding:3%;gap:3%;box-shadow:0 0 0 4px #241a16}
+.glass{width:81%;overflow:hidden;position:relative;border-radius:13% / 18%;background:black;box-shadow:0 0 0 6px #111}
+.glass:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0002 3px),radial-gradient(ellipse,#0000 52%,#0009),linear-gradient(145deg,#ffffff12,transparent 39%)}
+canvas{display:block;width:100%}.side{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:2% 0}
+i{display:block;width:75%;aspect-ratio:1;border-radius:50%;background:linear-gradient(115deg,transparent 43%,#aa9f88 45%,#393632 54%,transparent 56%),radial-gradient(#252422 55%,#aaa 57%,#353535 62%,#121212 64%);box-shadow:1px 4px 5px black}
+i+i{transform:rotate(82deg)}.vent{height:30%;width:90%;background:repeating-linear-gradient(#080808 0 3px,#444 4px 6px)}
+section{margin-top:28px;padding:15px;background:#33494a;border:2px solid #566765;border-radius:10px;box-shadow:0 5px #0b1516}
+#scope{background:#091f1a;border-radius:6px;border:4px solid #162322;margin-top:10px}
+article{position:relative;background:#f4e9cd;color:#272924;padding:25px;box-shadow:0 10px 24px #0004;border-top:7px solid #ea7045}
+h2{font:bold 32px Georgia;margin:19px 0 0;letter-spacing:-1px}
+p{line-height:1.4;margin:10px 0 16px}hr{border:0;border-top:1px dashed #938a73;margin:19px 0}
+button,select{cursor:pointer;padding:10px;border:1px solid;border-radius:4px;color:inherit;background:transparent}
+select{background:#193131;color:#fff1d3;max-width:55%}button:hover{filter:brightness(1.15);text-decoration:underline}
+input{width:100%;accent-color:#b74624;margin:10px 0 19px;cursor:pointer}output{color:#a33b1a}
+#check{background:#ac4020;color:white;flex:1;padding:14px}
+#note{font-size:16px;min-height:45px}a{color:inherit}footer{margin:26px 0;color:#c1cbb8;text-transform:none;line-height:1.5}
+@media(max-width:780px){main{display:block}article{margin-top:22px}header small{display:none}footer{display:block}section small,select{font-size:11px}article{padding:18px}}
+
+body{max-width:1420px;padding:18px 3%;font:16px/1.4 Georgia}
+header{margin-bottom:16px;padding-bottom:10px}
+main{grid-template-columns:42fr 58fr;gap:22px}main>div{min-width:0}
+button,select{padding:8px;max-width:100%;font-size:12px;letter-spacing:.4px}
+button{background:#284343;color:#fff4d8;border-color:#597371}
+button:disabled{opacity:.45;cursor:default}button.active,#verify{background:#a13e21;color:white}
+article{padding:14px 18px;border-top-width:4px;margin:0 0 12px}
+p{margin:6px 0}section{margin:14px 0 0;padding:12px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#board{background-color:#f3ead0;background-image:radial-gradient(#927f5933 1px,transparent 1px);background-size:10px 10px;color:#213637;padding:12px;border-radius:5px}
+#panel{width:100%;min-width:0}#paths{overflow:auto;max-height:70vh;scrollbar-width:thin}
+#drawing{display:block;width:100%;color:#163939;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#paths.zoom #drawing{width:1150px}
+#drawing text{font:bold 18px monospace;fill:currentColor;stroke:none;text-anchor:middle}
+#drawing .aux{font:17px Arial}
+#drawing .caption{font:bold 18px monospace;fill:#865033}
+#drawing .test{font:bold 16px monospace}
+#drawing .ref{font-size:20px}
+.stage{cursor:pointer;outline:none}
+.stage .hit{fill:transparent;stroke:none}
+.stage:hover .hit,.stage:focus-visible .hit{fill:#d097382e;stroke:#865033;stroke-dasharray:4 5}
+.stage.chosen .hit{fill:#ffce7180}
+.stage .pad{fill:#fff4d5;stroke-width:3}
+#drawing .pin text{fill:white;font-size:16px}
+.pin{stroke:none}
+.live{color:#ac3e14}
+.net.live{stroke-width:4}
+@media(max-width:650px){#drawing{min-width:760px}#paths{max-height:420px}}#reading{background:#ccd6a1;color:#182821;padding:5px 10px;font:bold 20px monospace;min-width:120px;text-align:right}
+#status{font:15px/1.35 Georgia;color:#ffe2a6;min-height:40px;margin:8px 0}
+#scope{margin:6px 0}label,small{font-size:12px;letter-spacing:.5px}
+label{display:flex;flex-direction:column;gap:3px;flex:1}select{width:100%;padding:6px}
+dialog{background:#f6eed7;color:#193535;width:min(900px,96%);border:0;max-height:88vh}
+dialog::backdrop{background:#081617bd}table{border-collapse:collapse;font:14px Arial;width:100%}td,th{padding:6px;text-align:left;border-bottom:1px solid #998e72}tr:nth-child(odd){background:#eae0c3}
+summary{cursor:pointer}#feed{width:auto;flex:1}#bench{margin-top:0}#power.on{color:#9affc1}
+@media(max-width:850px){main{display:flex;flex-direction:column}main>div{width:100%}#right{display:contents}#bench{order:-1}header small{display:none}.part span{font-size:11px}.part strong{font-size:11px}#board{padding:7px}#left{display:contents}.tv{order:0}#source{order:1}#panel{order:2}#rack{order:3}section{margin:0}main{gap:14px}}
+@media(max-width:520px){header{gap:5px}header button{max-width:90px}.row{flex-wrap:wrap}#board .row{gap:4px}.part span{font-size:10px}#source{gap:4px}#source button{font-size:11px;padding:6px}#feed{min-width:90px}#bench{padding:10px}.part{overflow-wrap:anywhere}#panel{min-width:0}}#ref{margin:8px 0 12px;background:#172d2f;border-radius:4px;padding:7px 10px;font:13px/1.45 monospace}
+#ref>b{color:#ffe0a9;font-weight:bold}
+#spec{display:grid;grid-template-columns:25% 1fr auto;align-items:center;gap:8px;margin-top:6px}
+#expected{font:13px monospace;text-align:right;color:#d9e9c0;margin-top:5px}
+#overlay{padding:6px;color:#84d8ff}#rack #overlay[aria-pressed=true]{background:#84d8ff;color:#10222a}
+@media(max-width:480px){#spec{grid-template-columns:30% 1fr}#overlay{grid-column:1/-1}}
+#rack button[aria-pressed=true]{background:#ffe2ab;color:#183230}
+#instruments[hidden]{display:none}
+#feed{min-width:120px}</style><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="scope.css"><link rel="stylesheet" href="story.css">
+<nav id=eras hidden aria-label="Choose chapter"><button data-level=1>01 &nbsp; T.D. Yost and Son<span class=pips></span></button><button data-level=3>02 &nbsp; Yost Technologies<span class=pips></span></button><button data-level=2>03 &nbsp; Yost Electronics<span class=pips></span></button></nav>
+<header><h1><img src="logos/shop.svg" alt="T.D. Yost and Son"><img src="logos/electronics.svg" alt="Yost Electronics" hidden><img src="logos/technologies.svg" alt="Yost Technologies" hidden></h1><small>Indianapolis &nbsp; / &nbsp; 1980</small></header>
+<main id=shop><div id=left>
+<div class=tv><div class=face><div class=glass><canvas id=tv width=640 height=480></canvas></div><div class=side><canvas id=channel width=200 height=124 role=img aria-label="Channel"></canvas><i id=tuner role=slider tabindex=0 aria-label="Channel dial" aria-valuemin=3 aria-valuemax=59 title="Click the right side for the next channel, the left side for the last one"></i><i></i><div class=vent></div></div></div><span id=nameplate>Monument</span></div>
+<section id=source class=tools><button id=power></button><select id=feed aria-label="Test generator"><optgroup label="Test patterns"><option hidden>Station card</option><option>Color bars</option><option>Crosshatch</option><option>Gray scale</option><option>Dot grid</option></optgroup></select><button id=heat>Warm up</button><button id=pause hidden>Freeze</button></section>
+<section id=rack aria-label="Oscilloscope">
+<div id=case>
+<div id=maker><strong>White River</strong> 2283 &nbsp; OSCILLOSCOPE</div>
+<div id=instrumentFace>
+<div id=crtBox><div id=bezel><canvas id=scope width=800 height=320></canvas></div>
+<div id=smallControls><div id=modes role=group aria-label="Scope mode"><button id=auto aria-pressed=true>Auto</button><button id=manualScope aria-pressed=false>Manual</button></div></div></div>
+<div id=knobs></div>
+</div>
+<div id=sockets>
+<span class=jack id=jackIn><span></span><b id=inPoint></b></span><span class=jack id=jackOut><span></span><b id=outPoint></b></span>
+</div></div>
+<div id=scopeKey><small id=refStatus hidden style="color:#84d8ff"></small></div>
+<div id=ref><b>Reference</b>
+<div id=spec><canvas id=ideal width=200 height=76 aria-label="Normal waveform, two cycles"></canvas><div id=nominal></div><button id=overlay aria-pressed=false>┄ Overlay</button></div></div>
+<div id=instruments hidden></div>
+</section></div>
+<div id=right>
+<article id=bench><div class=row><select id=ticket aria-label="Choose ticket" style="width:auto"></select><div class=tools><button id=mode>Single fault</button><button id=next>Next</button></div></div><p id=story></p></article>
+<div id=panel>
+<section id=fit><div class=row><b id=part></b><div class=tools><select aria-label="Meter" id=meter style="width:auto"><option>DC V</option><option>AC RMS</option><option>Ω</option><option>Frequency</option></select><output id=reading></output></div></div>
+<div class=row><div id=status aria-live=polite></div><div id=expected></div></div>
+<div class=tools><button id=replace>Replace part</button><button id=verify>Verify repair</button><button id=hint>Shop tip</button></div></section>
+<div id=board><div class=row><b>Monument M-80 • Schematic</b><div class=tools><button id=zoom>Enlarge</button></div></div><div id=paths></div></div>
+</div></div></main>
+<div id=studio hidden>
+<div class=labtabs></div>
+<div class=layout><div>
+<div id=labset><div id=labbezel><canvas id=labtv width=752 height=480></canvas></div><div id=labtrim><span class=grille></span><span class=badge>Monument</span><span class=keys><canvas id=labchannel width=124 height=64 role=img aria-label="Channel"></canvas><button id=labprev aria-label="Previous picture" title="Previous picture">◂</button><button id=labnext aria-label="Next picture" title="Next picture">▸</button><s></s><s></s><s></s><s></s><em></em></span></div></div>
+<div id=monitor>
+<div class=row><small id=monitorName></small><select id=labfeed aria-label="Lab test source"></select></div>
+</div>
+<div class=module id=labparams></div>
+</div><div class=module>
+<h2 id=labtitle></h2><p id=brief></p>
+<div id=labroute></div>
+<canvas id=labplot width=920 height=350></canvas>
+<div id=inspection hidden>
+<div class=row><small id=beforeLabel>Original fault</small><small id=afterLabel>Current output</small></div>
+<canvas id=lens width=644 height=128 aria-label="Magnified edge comparison"></canvas>
+<div class=tools id=faultTools><button id=holdFault>Hold for before</button><button id=changeScene>Check weather</button></div>
+</div>
+<div id=labread></div>
+<p id=feedback aria-live=polite></p>
+<div class=tools><button id=certify>Run checks</button><button id=compare>Bypass</button><button id=labreset>Reset</button><button id=advance>Next →</button></div>
+<details id=labguide><summary>Engineering notes</summary><div id=guideText></div></details>
+<div id=origin hidden></div>
+</div></div></div>
+<footer><button id=filmInfo>Picture sources</button></footer>
+<dialog id="lagoni" class="archivePhoto" aria-labelledby="lagoniTitle">
+  <div class="row"><strong id="lagoniTitle">Bill Lagoni &middot; RCA Consumer Electronics</strong><form method="dialog"><button autofocus>Close</button></form></div>
+  <img src="lagoni-1980.jpg" width="611" height="613" alt="Bill Lagoni at the bench, probing a television circuit board.">
+  <p>This comb filter is based on Bill Lagoni’s design for the RCA CTC-101. It brought back fine detail that was lost when the set separated color from brightness.</p>
+  <a href="https://www.worldradiohistory.com/ARCHIVE-RCA/RCA-Engineer/RCA-Engineer-1980-04-05-06.pdf#page=17" target="_blank" rel="noopener">RCA Engineer &middot; April/May/June 1980 &middot; p. 15 &#8599;</a>
+</dialog>
+<dialog id=book><button style="float:right" onclick="this.parentElement.close()">Close</button><div id=pages></div></dialog>
+<script src="model.js"></script><script src="display.js"></script><script src="channel.js"></script><script src="schematic.js"></script><script src="pictures.js"></script><script src="archive.js"></script><script src="game.js"></script><script src="campaign.js"></script><script src="scope-panel.js"></script><script src="phosphor.js"></script><script src="leds.js"></script><script src="lab-signal.js"></script><script src="chroma.js"></script><script src="keying.js"></script><script src="restart.js"></script><script src="projection.js"></script><script src="studio.js"></script><script src="sound-kit.js"></script><script src="sound.js"></script><script src="words.js"></script><script src="workorder.js"></script><script src="parts-art.js"></script><script src="story.js"></script></html>
+
+
+
