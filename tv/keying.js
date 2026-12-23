@@ -199,7 +199,7 @@ function keyingBench({grid,trace,ctx,frame,source,tabs,completed}){
    {name:'Key width',value:k.width,unit:'µs',digits:2,op:'≥',limit:2.45,max:2.5,green:4},
    {name:'Extra keys',value:Math.max(0,k.events.length-1),unit:'',limit:0,max:5,green:1,target:'none'}])
   $('brief').textContent=[
-   '“When I run the vacuum cleaner, the picture flickers.” Start the vacuum and watch Key out on the bottom trace.',
+   '“When I run the vacuum cleaner, the picture flickers.”',
    k.key.includes(1,200)
     ? 'Motor noise triggers extra key pulses, shown in red. Each one makes the set sample the picture instead of black, shifting the brightness.'
     : 'Keep the first pulse intact, then check the circuit against all four signals.',
@@ -207,7 +207,7 @@ function keyingBench({grid,trace,ctx,frame,source,tabs,completed}){
   ][stage]
   circuit()
   $('feedback').textContent=note||[
-   'The single pulse in Key out samples black before the picture begins.',
+   'With the vacuum off, there’s one pulse per line. The set uses it to read black before the picture begins.',
    location?'Drag the amber edges on the Switch trace to adjust when signals can pass.':'Tap + on the diagram to add a switch. Keep the first pulse and block the extra ones.',
    'Switch between Original and Modified to compare the traces.'
   ][stage]

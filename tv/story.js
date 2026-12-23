@@ -20,10 +20,12 @@ const story=(()=>{
   // The first frame can carry a timestamp from just before the scene began.
   const t=Math.max(0,(now-began)/1000)
   rushing=calm
-  for(const event of due.filter(event=>event[0]<=t))event[1]()
-  rushing=false
+  const start=began,ready=due.filter(event=>event[0]<=t)
   due=due.filter(event=>event[0]>t)
-  if(draw)draw(t)
+  for(const event of ready)event[1]()
+  rushing=false
+  // An event can start the next scene, which draws from its own first frame.
+  if(draw&&began===start)draw(t)
   requestAnimationFrame(loop)
  }
  function say(title='',text=''){
@@ -391,7 +393,7 @@ const story=(()=>{
   switchOn(true);knob.hidden=false
   const e=words.ending
   const pages=[
-   ...e.patents.map(patent=>({page:patentCard(patent),caption:''})),
+   ...e.patents.map(patent=>({page:patentCard(patent),caption:'',timed:true})),
    {page:picture(e.award),caption:''},
    ...(e.dedication?[{page:slide(p=>{p.fillStyle='#f6ecd6';p.font='italic 46px Georgia';const y=wrap(p,e.dedication,110,190,740,64);p.font='34px Georgia';p.fillText(e.signed,110,y+30)}),caption:''}]:[]),
    {page:picture(e.photo,true),caption:''}
@@ -407,14 +409,16 @@ const story=(()=>{
    },[[4,()=>say(e.title,e.subtitle)],[7,()=>{skip.hidden=true;offer(e.go,close)}]])
   }
   function show(){
-   const {page,caption}=pages[at],final=at===pages.length-1
+   const {page,caption,timed}=pages[at],final=at===pages.length-1
+   const next=()=>{offer();at++;show()}
    cue('channel')
    scene(t=>{
     room(.7);cabinet(.7,true)
     tube((x,y,w,h)=>t<.28?snow(x,y,w,h,t):g.drawImage(page,x,y,w,h))
    },[
     [.3,()=>say('',caption)],
-    [1.2,()=>final?finish():offer('Next',()=>{offer();at++;show()})]
+    // The patents move along by themselves, unless motion is turned off.
+    timed&&!calm?[4.5,next]:[1.2,()=>final?finish():offer('Next',next)]
    ])
   }
   function finish(){
