@@ -1,31 +1,31 @@
 // Projection bench. Timing and tolerances are illustrative design targets.
 const projectionCases=[
  ['Recycling light',
-  'A color boundary takes time to cross the lamp beam. Keep mixed light out of saturated colors while leaving enough light for a bright white.',
-  'Drag a colored exposure to shift all three. Pull its gold end to change the width. White bars show mixed light the mirrors automatically reuse for whites.',
+  'Every time the wheel changes color, two colors mix for a moment. Keep that mixed light out of the pure colors, but leave enough light for a bright white.',
+  'Drag a colored bar to move all three. Drag its gold end to make them wider or narrower. The white bars are mixed light that the mirrors save for white.',
   5,[['Wheel phase · °',-24,24,11,.5],['Exposure · °',30,60,41,.5]],
-  'The dark stripes mark where two filters share the beam and their colors mix. Mixed light would dull a pure red, but it works for white, so the mirrors save it for that. Any light outside the exposures and the stripes is wasted. The wheel has six filters, so the graph covers half a turn.',
+  'The dark stripes are where two filters share the beam. That mixed light would dull a pure red, but it’s fine for white, so the mirrors save it for that. Light outside the bars and the stripes is wasted. The wheel has six filters, so the graph shows half a turn.',
   'Texas Instruments patented a way to use the mixed light at each filter boundary.',
   'https://patents.google.com/patent/US6324006B1/en','TI · Spoke light recapture · US 6,324,006'],
  ['Mirror timing',
-  'These two grays are nearly identical, but a line appears between them when your eyes move. Rearrange the mirror pulses to hide it.',
+  'These two grays are almost the same, but a line shows up between them when your eyes move. Rearrange the mirror pulses to hide it.',
   'Drag the gold blocks to spread them out.',
   6,[['First pulse · ticks',0,31,2],['Pulse span · ticks',96,192,105]],
-  'The mirrors make gray by switching on and off very quickly. Gray 128 is on for 128 of 255 ticks, in four equal pulses. Gray 127 is on for the other 127. A moving eye crosses from one gray to the other partway through, so it can catch both sets of pulses or miss both. The graph shows the error for every possible crossing time.',
+  'The mirrors make gray by flicking on and off very fast. Gray 128 is on for 128 of 255 ticks, in four equal pulses. Gray 127 is on for the other 127. If your eye crosses from one gray to the other partway through, it can catch both sets of pulses or miss both. The graph shows the error for every possible crossing time.',
   'Texas Instruments patented splitting the long mirror pulses to hide lines like this one.',
   'https://patents.google.com/patent/US5969710A/en','TI · Bit splitting · US 5,969,710'],
  ['Reducing fringe',
-  'White lettering breaks into colored edges when the viewer glances across the screen. A faster wheel shrinks the fringe but costs light.',
-  'Drag the gold marker to tune the wheel. Drag the round one to glance faster or slower.',
+  'When your eye moves across the screen, white letters break up into colored edges. Spinning faster reduces fringe but costs brightness.',
+  'This is what your eye sees as it moves. Drag the gold marker to change the wheel speed. Drag the round one to move your eye faster or slower.',
   4,[['Wheel motor · rpm',3600,10800,4200,50],['Speed · px/s',0,1440,720,10]],
-  'The wheel has six filters, so it shows red, green and blue twice per turn. The light goes dark for 0.30 ms at each color change, so a faster wheel loses more light. The scope shows one white edge, enlarged 18 times. Fringe is the distance between the red and blue images of that edge.',
+  'The wheel has six filters, so each turn shows red, green and blue twice. The light goes dark for 0.30 ms at every color change, so a faster wheel loses more of it. The scope zooms in 18 times on one white edge. The fringe is the gap between its red and blue images.',
   'A 2004 review of the RCA Scenium HDLP50W151 reported intermittent rainbows.',
   'https://www.soundandvision.com/content/rca-scenium-hdlp50w151','Sound & Vision · RCA Scenium review, 2004'],
  ['Tilting plate',
-  'A tilting glass plate moves a striped pattern of red, green and blue pixels across the screen. Make each screen position receive all three colors in three passes.',
-  'Drag the gold handle to tilt the plate. Watch the edges of the white E and compare the three passes below.',
+  'A glass plate tilts to shift stripes of red, green and blue pixels across the screen. Over three passes, each pixel needs to get R, G and B.',
+  'Drag the gold handle to tilt the plate. Watch the edges of the white E, and compare the three passes below it.',
   8,[['Horizontal stroke · µm',-15,25,5,.1],['Vertical stroke · µm',-12,12,6,.1]],
-  'The scope shows one row of pixels, enlarged. The E shows where the three passes land. Each pass should move one column over and stay on the same row. The picture data moves with it, so every column gets its own red, green and blue.',
+  'The scope zooms in on one row of pixels. The E shows where the three passes land. Each pass should move over one column and stay on the same row. The picture data moves with it, so every column gets its own red, green and blue.',
   'Donald Willis, Billy Beyers, Estill Hall and Michael Deiss proposed a shifting plate for Thomson. Figure 9 shows successive colors reaching each site.',
   'https://patents.google.com/patent/US20070109502A1/en#description','Thomson · Pixel shifting · Fig. 9']
 ]
@@ -131,7 +131,7 @@ function projectionBench({graph:g,W,H,preview,axis}){
   return [...gauges('Test patches','RGB + white',[
    ['Mixed color',leak,'%',2,'≤',.5,0,50],
    ['White light',flux,'%',1,'≥',96,50,100]]),
-   leak>.5?'Look for orange spill. A colored exposure crosses a filter boundary.':'The whites are dim. Capture more usable light from each turn.']
+   leak>.5?'Look for orange. The colored bars are running into the next filter.':'White is too dim. Make the colored bars wider.']
  }
 
  // What a moving eye sees. It reads one pixel early in the field and its
@@ -179,7 +179,7 @@ function projectionBench({graph:g,W,H,preview,axis}){
   replayView=()=>prepareTracking(input,error)
   return [...gauges('Eye travel','Both directions',[
    ['Peak error',peak,' levels',0,'≤',20,0,128]]),
-   'The line still shows. Keep the trace inside the green band.']
+   'You can still see the line. Keep the trace inside the green band.']
  }
  // Bilinear sampling with replicated borders. For the plate, the pass carrying
  // each color depends on which of the three filter columns lands at this site.
@@ -354,7 +354,7 @@ function projectionBench({graph:g,W,H,preview,axis}){
   return [...gauges('Test speed','720 px/s',[
    ['Fringe',test,' px',2,'<',2.4,1,4.5],
    ['Light',100*light,'%',1,'≥',78,65,90]]),
-   test>=2.4?'The eye travels too far between the first and last color.':'Too much of each field is spent switching.']
+   test>=2.4?'There’s still too much color at the edges. Your eye moves too far between red and blue.':'The picture is too dim. The wheel changes color so often that the light is off too much of the time.']
  }
  function shiftLab([h,v],input,out){
   const dx=h/12,dy=v/12
@@ -395,7 +395,7 @@ function projectionBench({graph:g,W,H,preview,axis}){
   return [...gauges('Registration','Third pass',[
    ['Column error',a,' pitch',3,'≤',.1,0,4.5],
    ['Row error',b,' pitch',3,'≤',.1,0,2]]),
-   'Each column needs three different colors. Check the row height as well as the spacing.']
+   'Some pixels are missing a color. Check that the rows line up, not just the columns.']
  }
 
  function bind(el){
@@ -453,6 +453,8 @@ function projectionBench({graph:g,W,H,preview,axis}){
      panel.append(viewer.parentElement)
     }
     $('monitor').append(panel)
+    // The fringe only makes sense while the eye moves, so start with a glance.
+    if(i===2&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('playGlance').setAttribute('aria-pressed','true')
    }
   },
   replay(){if(mode===1||mode===2)replayView()},

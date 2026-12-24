@@ -208,3 +208,4 @@ body[data-era="3"] #labset:after{content:"";display:block;height:88px;border-top
  radial-gradient(#090a0b 45%,#0000 52%) 50% 12px/4px 4px,
  linear-gradient(#37393b,#2b2d2f)}
 @media(max-width:480px){#labtrim{gap:8px}#labtrim .badge{letter-spacing:2px}}
+#patchGoal{margin:8px 0 12px;min-height:4.2em;font:bold 15px/1.4 system-ui}

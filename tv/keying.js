@@ -201,13 +201,13 @@ function keyingBench({grid,trace,ctx,frame,source,tabs,completed}){
   $('brief').textContent=[
    '“When I run the vacuum cleaner, the picture flickers.”',
    k.key.includes(1,200)
-    ? 'Motor noise triggers extra key pulses, shown in red. Each one makes the set sample the picture instead of black, shifting the brightness.'
+    ? 'Motor noise triggers extra keying pulses, shown in red. Each one makes the set sample the picture instead of black, shifting the brightness.'
     : 'Keep the first pulse intact, then check the circuit against all four signals.',
    'The set holds its black level across all four inputs. Replay the original circuit on the same signal and watch C70 at the start of the line.'
   ][stage]
   circuit()
   $('feedback').textContent=note||[
-   'With the vacuum off, there’s one pulse per line. The set uses it to read black before the picture begins.',
+   'Once per scan line, the keying pulse tells the set when to sample the black level. Start the vacuum.',
    location?'Drag the amber edges on the Switch trace to adjust when signals can pass.':'Tap + on the diagram to add a switch. Keep the first pulse and block the extra ones.',
    'Switch between Original and Modified to compare the traces.'
   ][stage]
@@ -218,9 +218,7 @@ function keyingBench({grid,trace,ctx,frame,source,tabs,completed}){
   $('compare').setAttribute('aria-pressed',review)
   $('origin').hidden=stage!==2
   if(stage===2){
-   const unprotected=run(3,0),outputOnly=run(3,2),protectedKey=run(3)
-   const edge=z=>z.events.length?z.events[0].toFixed(2)+' µs':'missing'
-   $('origin').innerHTML='<b>What changed at the line boundary?</b><p>First key with noise before sync, measured from sync</p><p>Original · '+edge(unprotected)+'<br>Switch after Q50 · '+edge(outputOnly)+'<br>Your circuit · '+edge(protectedKey)+'</p><p>A late pulse can leave C70 charged. Blocking the output can hide that pulse, but the next ramp still starts from the wrong voltage. Thomas D. Yost’s design uses diodes 62 and 64 to isolate the input during picture time while preserving the timing bias.</p><a target="_blank" rel="noopener" href="https://patents.google.com/patent/US4316214A/en">Compare with Dad’s circuit · US 4,316,214 ↗</a>'
+   $('origin').innerHTML='<b>Why the switch goes before C70</b><p>Noise just before sync leaves C70 charged, so the next ramp reaches the threshold early. A switch after Q50 can block extra pulses, but it can’t keep the noise off C70.</p><p>Thomas D. Yost’s design uses diodes 62 and 64 to isolate the input during picture time while preserving the timing bias.</p><a target="_blank" rel="noopener" href="https://patents.google.com/patent/US4316214A/en">Compare with Dad’s circuit · US 4,316,214 ↗</a>'
   }
  }
  function alter(){
@@ -344,7 +342,7 @@ function keyingBench({grid,trace,ctx,frame,source,tabs,completed}){
  scope.addEventListener('lostpointercapture',()=>drag=null)
  function mount(){
   stopReplay()
-  $('guideText').innerHTML='<p>The input charges C70. At the dashed threshold Q50 produces a delayed key. The receiver uses the key to sample the black level during blanking. The gold stripe marks when the key should start, and the shaded area is the blanked first 10 µs of the line. Negative switch times wrap around to the end of the preceding line.</p><p>Each test includes the preceding line, so capacitor charge can carry over.</p>'
+  $('guideText').innerHTML='<p>The input charges C70. At the dashed threshold Q50 produces a delayed keying pulse. The receiver uses it to sample the black level during blanking. The gold stripe marks when the pulse should start, and the shaded area is the blanked first 10 µs of the line. Negative switch times wrap around to the end of the preceding line.</p><p>Each test includes the preceding line, so capacitor charge can carry over.</p>'
   $('labfeed').value=feed
   paused=false;phase=0;clamp.reset();readSource();controls();render()
  }

@@ -302,7 +302,7 @@ $('verify').onclick=()=>{
  say(originalFaults.map(i=>parts[i][0]+' '+parts[i][7]+'.').join(' ')+' Ready for pickup.')
 }
 $('hint').onclick=()=>{
- const tips=['Compare ripple frequency at the bridge and reservoir.','Check the horizontal and vertical frequencies on the meter. Is sync present?','Trace the 3.58 MHz signal from the comb filter to the color gate.','Compare both ends of the delay or check the key pulses for duplicates.','Compare all three drive amplitudes, then check convergence bias.']
+ const tips=['Compare ripple frequency at the bridge and reservoir.','Check the horizontal and vertical frequencies on the meter. Is sync present?','Trace the 3.58 MHz signal from the comb filter to the color gate.','Compare both ends of the delay or check the keying pulses for duplicates.','Compare all three drive amplitudes, then check convergence bias.']
  const tubeTips=[
   'Check the red, green and blue drives. If they agree, measure the resistance of the winding around the tube.',
   'Look for a vertical ramp that briefly runs backward after retrace. Follow the V output into the boost stage.',

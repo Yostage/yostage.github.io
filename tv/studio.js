@@ -7,7 +7,7 @@ const camera=src.getContext('2d',{willReadFrequently:true})
 const graph=$('labplot').getContext('2d')
 const inspector=chromaInspector(ctx,src,frame)
 const cases=[
- ['Line memory','The original decoder’s notch filter removes fine vertical stripes along with the color carrier. Patch in the replacement and tune out the errors.',
+ ['Line memory','Our decoder’s notch filter takes out the color carrier, but it damages fine stripes. Patch in a comb filter instead, then tune it until the picture is clean.',
  'Drag the box to sample two adjacent lines. Select a left jack to see its signal on trace 3.',
  4,[['Delay trim · ns',-85,85,0,1],['Detail gain · %',0,160,55,1]],
  'The color signal flips on every line. Adding two neighboring lines cancels the color and leaves the brightness. Subtracting them leaves the color, plus some vertical detail that the low-pass tap recovers. The delay trim corrects a fixed error on the board. Arrow keys make fine adjustments. The checks use their own test lines, so any picture will do.',
@@ -120,7 +120,9 @@ function source(){
    camera.fillStyle='white';camera.fillText(mhz===fc?'3.58':mhz.toFixed(1),left+46,226)
   })
   camera.fillText('MHz',60,226)
-  for(let k=0;k<7;k++)for(let y=0;y<118;y+=2*(k+1))camera.fillRect(25+k*102,244+y,96,k+1)
+  // The finest rules are two lines thick. Single lines turn into false bands
+  // when the page shrinks the picture.
+  for(let k=0;k<7;k++)for(let y=0;y<118;y+=2*(k+2))camera.fillRect(25+k*102,244+y,96,k+2)
   camera.font='bold 52px Arial';camera.textAlign='center';camera.fillText('WTHR   INDIANAPOLIS',W/2,430)
  }else if(f===5){
   smpteBars(camera,W,H)
@@ -160,7 +162,7 @@ let wires=[3,1,4],held=-1,probe=0,scanX=572,scanY=120,errors=[]
 function patchPanel(){
  const box=document.createElement('div')
  box.id='patch'
- box.innerHTML='<div class="row"><b>Line memory · 1H</b><button id="unplug">Unplug</button></div><div id="bay"><svg viewBox="0 0 100 120" preserveAspectRatio="none"></svg></div><p id="patchHelp"></p>'
+ box.innerHTML='<div class="row"><b>Line memory · 1H</b><button id="unplug">Unplug</button></div><p id="patchGoal" aria-live="polite"></p><div id="bay"><svg viewBox="0 0 100 120" preserveAspectRatio="none"></svg></div><p id="patchHelp"></p>'
  $('labparams').prepend(box)
  const bay=$('bay')
  function connect(i){
@@ -176,7 +178,7 @@ function patchPanel(){
    el.setAttribute('aria-label',portNames[i]+' connected to '+tapNames[wires[i]])
    el.classList.toggle('wired',wires[i]!==4)
   }
-  $('patchHelp').textContent=held<0?'Pick a left jack, then a destination. Click a wired input to lift its lead.':(held===4?'Unplug':tapNames[held])+' → Choose a right jack.'
+  $('patchHelp').textContent=held<0?'Click a jack on the left, then one on the right. Click a wired jack on the right to pull its plug.':(held===4?'Unplug':tapNames[held])+' → Choose a right jack.'
  }
  function socket(text,i,left){
   const el=document.createElement('button')
@@ -201,6 +203,16 @@ function patchPanel(){
  paintBay()
 }
 const inRange=value=>value<=5+1e-6
+// What to do next on the patch panel: the step above the jacks, and a short
+// reminder when a check fails.
+function patchStep(){
+ if(wires[0]!==0)return ['Plug ½ (A + B) into Luma Y. It adds two lines together, which cancels the color and keeps the stripes.','Plug ½ (A + B) into Luma Y.']
+ if(wires[1]!==1)return ['Plug ½ (A − B) into Chroma C. It subtracts one line from the other, which leaves the color.','Plug ½ (A − B) into Chroma C.']
+ if(wires[2]!==2)return ['Now plug Low-pass Δ into Detail. It puts back the fine horizontal lines that were blurred.','Plug Low-pass Δ into Detail.']
+ if([0,2,3].some(i=>!inRange(errors[i])))return ['Tune the delay trim and detail gain.','The two lines don’t line up yet. Adjust the delay trim.']
+ if(!inRange(errors[1]))return ['Tune the delay trim and detail gain.','The fine horizontal lines aren’t right yet. Adjust the detail gain.']
+ return ['All green. Run the checks.','']
+}
 function plotLines(){
  grid()
  const p=scanY*W+scanX-48
@@ -215,9 +227,9 @@ function plotLines(){
 function decodePatch(v,out){
  errors=VideoLab.comb(out,wires,v[0],v[1])
  plotLines()
- const msg=['Try the 3.58 MHz stripes on the resolution chart. Which tap keeps them?','Compare the horizontal rules to Bypass. Find the missing information in the difference signal.','Check a solid color bar. Trim the delay until the carrier cancels in Y.','Check the difference signal on a colored area. The color carrier reverses between adjacent lines.']
- const failed=errors.findIndex(x=>!inRange(x))
- return [failed<0,'',msg[failed]]
+ const [goal,answer]=patchStep()
+ if($('patchGoal').textContent!==goal)$('patchGoal').textContent=goal
+ return [errors.every(inRange),'',answer]
 }
 // The scope sees 96 pixels of two adjacent lines. The box adds enough picture
 // above and below to recognize the spot, and the lens shows the same area.
@@ -338,7 +350,7 @@ function chartButton(){
 function update(){
  bypass=false
  if(!pageIndex){
-  if(labFeed()===4)$('feedback').textContent='Compare the vertical stripes and horizontal rules.'
+  if(labFeed()===4)$('feedback').textContent=''
   else $('feedback').replaceChildren(chartButton(),' to see what the filter removes.')
  }else $('feedback').textContent=active===3?cases[pageIndex][2]:''
  $('origin').hidden=true
