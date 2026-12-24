@@ -362,6 +362,28 @@ const story=(()=>{
   }
   p.fillText(row,x,y);return y+lead
  }
+ // The message to Dad. It keeps its line breaks and uses the largest type that fits.
+ function letter(p,text,signed){
+  for(let size=46;;size-=2){
+   const lead=size*1.4,rows=[]
+   p.font='italic '+size+'px Georgia'
+   for(const line of text.trim().split('\n')){
+    let row=''
+    for(const word of line.trim().split(/\s+/)){
+     if(row&&p.measureText(row+' '+word).width>740){rows.push(row);row=word}
+     else row+=(row?' ':'')+word
+    }
+    rows.push(row)
+   }
+   const tall=rows.length*lead+(signed?size*1.3:0),fits=tall<=570
+   if(!fits&&size>28)continue
+   const top=Math.max(75,(720-tall)/2)+size
+   p.fillStyle='#f6ecd6';p.textAlign='left'
+   rows.forEach((row,i)=>p.fillText(row,110,top+i*lead))
+   p.font=Math.round(size*.74)+'px Georgia';p.fillText(signed,110,top+rows.length*lead+size*.3)
+   return {size,fits,over:Math.ceil((tall-570)/lead)}
+  }
+ }
  function slide(drawOn){
   const page=document.createElement('canvas');page.width=960;page.height=720
   const p=page.getContext('2d');p.fillStyle='#0b0d0e';p.fillRect(0,0,960,720);drawOn(p);return page
@@ -395,7 +417,7 @@ const story=(()=>{
   const pages=[
    ...e.patents.map(patent=>({page:patentCard(patent),caption:'',timed:true})),
    {page:picture(e.award),caption:''},
-   ...(e.dedication?[{page:slide(p=>{p.fillStyle='#f6ecd6';p.font='italic 46px Georgia';const y=wrap(p,e.dedication,110,190,740,64);p.font='34px Georgia';p.fillText(e.signed,110,y+30)}),caption:''}]:[]),
+   ...(e.dedication?[{page:slide(p=>letter(p,e.dedication,e.signed)),caption:''}]:[]),
    {page:picture(e.photo,true),caption:''}
   ]
   let at=0

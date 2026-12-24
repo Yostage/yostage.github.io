@@ -33,9 +33,9 @@ const words={
    {number:'4,583,121',title:'Backporch gating pulse generator subject to disabling during vertical sync interval',filed:'December 14, 1983',granted:'April 15, 1986',figure:''}
   ],
   inventor:'Thomas D. Yost',
-  // Your own words for Dad. While this is empty the game skips the screen.
-  dedication:'',
-  signed:'',
+  // Scott's words for Dad. While this is empty the game skips the screen.
+  dedication:'Thanks for showing me how to be an engineer',
+  signed:'Scott',
   // Dad receiving the IEEE award, center.
   award:'yost-ieee-1985.jpg',
   // The last picture before the set is switched off.
